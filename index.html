@@ -2382,6 +2382,31 @@ a:hover{color:#1746a2}
 }
 </style>
 
+<style>
+
+/* My Cerbyd — personal homepage */
+.cerbyd-home{max-width:1120px;margin:8px auto 24px;color:#25364b;font-family:Arial,sans-serif}
+.cerbyd-home-top{background:linear-gradient(115deg,#174f91,#287fc0 62%,#5aa6cf);color:#fff;border-radius:13px;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 5px 18px #1e548522}
+.cerbyd-home-top h2{margin:0 0 6px;font-size:25px}.cerbyd-home-top p{margin:0;color:#e6f2ff;font-size:13px}
+.cerbyd-home-top button,.cerbyd-home-action{border:1px solid #ffffff88;background:#ffffff18;color:inherit;border-radius:8px;padding:9px 13px;cursor:pointer;font-weight:600}
+.cerbyd-home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.cerbyd-home-stat{background:#fff;border:1px solid #dce6f0;border-radius:10px;padding:13px 15px;box-shadow:0 3px 12px #233c5510}
+.cerbyd-home-stat strong{display:block;font-size:22px;color:#2168a4}.cerbyd-home-stat span{font-size:12px;color:#6b7c8e}
+.cerbyd-home-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,.8fr);gap:14px;align-items:start}
+.cerbyd-home-widget{background:#fff;border:1px solid #dce5ef;border-radius:11px;margin-bottom:14px;overflow:hidden;box-shadow:0 3px 13px #233c550d}
+.cerbyd-home-widget-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:#f4f8fc;border-bottom:1px solid #e4ebf2}
+.cerbyd-home-widget-head h3{margin:0;font-size:15px;color:#264b70}.cerbyd-home-widget-body{padding:14px 15px}
+.cerbyd-home-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cerbyd-home-links button{border:1px solid #d9e5f0;background:#f9fbfd;color:#285a85;border-radius:8px;padding:12px 10px;text-align:left;cursor:pointer;font-weight:600}
+.cerbyd-home-links button:hover{background:#edf6ff;border-color:#9ec4e5}
+.cerbyd-home-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #edf1f5}.cerbyd-home-row:last-child{border-bottom:0}
+.cerbyd-home-row img{width:42px;height:54px;object-fit:cover;border-radius:5px;background:#edf2f7}.cerbyd-home-row a{color:#23669d;font-weight:600;text-decoration:none}.cerbyd-home-row a:hover{text-decoration:underline}
+.cerbyd-home-muted{color:#7a8998;font-size:12px;line-height:1.5}.cerbyd-home-empty{padding:15px;border:1px dashed #cbd8e5;border-radius:8px;color:#718296;font-size:13px;text-align:center}
+.cerbyd-home-custom{display:none;padding:12px 15px;background:#f8fbff;border-bottom:1px solid #e3ebf3}.cerbyd-home-custom.open{display:block}.cerbyd-home-custom label{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;font-size:12px;color:#52677c}
+.cerbyd-home-widget.is-hidden{display:none}.cerbyd-home-remove{border:0;background:#f1f5f9;color:#6c7d8d;border-radius:6px;padding:5px 8px;cursor:pointer;font-size:11px}
+@media(max-width:760px){.cerbyd-home-top{padding:18px;align-items:flex-start}.cerbyd-home-grid{grid-template-columns:1fr}.cerbyd-home-stats{gap:7px}.cerbyd-home-stat{padding:10px}.cerbyd-home-stat strong{font-size:19px}.cerbyd-home-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
 </head>
 
 <body>
@@ -7413,7 +7438,7 @@ button{cursor:pointer}
   window.cerbydOpenDirectory=function(kind){currentDirectory=kind;directoryShell(kind);};
   window.cerbydOpenMy=async function(){
     if(!signedInUser){if(window.cerbydOpenAuth)window.cerbydOpenAuth('login');return;}
-    showPanel('My Cerbyd','<section class="cerbyd-discovery"><h2>My Cerbyd</h2><p class="cerbyd-subtitle">Your personal Cerbyd space.</p><div id="cerbyd-my-content" class="cerbyd-muted">Loading your library...</div></section>','Your account, favourites and recent searches.');
+    showPanel('My Cerbyd','<section class="cerbyd-home"><div class="cerbyd-home-top"><div><h2>Welcome to My Cerbyd</h2><p>Your own corner of the web — saved things, recent searches and shortcuts.</p></div><button type="button" id="cerbyd-home-customize">⚙ Customize</button></div><div id="cerbyd-home-main" class="cerbyd-muted" style="padding:20px">Opening your personal homepage...</div></section>','Your personal Cerbyd homepage.');
     try{
       const response=await fetch('/api/my-cerbyd',{credentials:'same-origin'});
       const data=await response.json();
@@ -7421,20 +7446,37 @@ button{cursor:pointer}
       const typeLabels={movie:'Movies',book:'Books',shopping:'Shopping',web:'Web favourites',other:'Other'};
       const grouped={};
       for(const item of data.items){(grouped[item.item_type]??=[]).push(item);}
-      let markup=`<div><strong>${esc(data.user.username)}</strong> <span class="cerbyd-muted">· ${esc(data.user.email)}</span><p class="cerbyd-muted">Member since ${esc(data.user.created_at)}</p></div>`;
-      for(const [type,label] of Object.entries(typeLabels)){
-        const list=grouped[type]||[];
-        markup+=`<div class="cerbyd-my-section"><h3>${label} (${list.length})</h3><div class="cerbyd-my-list">`;
-        markup+=list.length?list.map(item=>`<div class="cerbyd-my-item">${item.image_url?`<img src="${esc(item.image_url)}" alt="">`:''}<div class="cerbyd-my-text"><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.title)}</a><div class="cerbyd-muted">${esc(item.description||'')}</div></div><button class="cerbyd-remove" data-remove-item="${item.id}">Remove</button></div>`).join(''):'<p class="cerbyd-muted">Nothing saved here yet.</p>';
-        markup+='</div></div>';
-      }
-      markup+='<div class="cerbyd-my-section"><h3>Recent searches</h3><div class="cerbyd-my-list">';
-      markup+=data.searches.length?data.searches.map(s=>`<div class="cerbyd-my-item"><div class="cerbyd-my-text"><strong>${esc(s.query)}</strong><div class="cerbyd-muted">${esc(s.search_type)} · ${esc(s.created_at)} · ${s.results_count} results</div></div><button class="cerbyd-save" data-repeat-query="${esc(s.query)}" data-repeat-type="${esc(s.search_type)}">Search again</button></div>`).join(''):'<p class="cerbyd-muted">Your signed-in searches will appear here.</p>';
-      markup+='</div></div>';
-      $('cerbyd-my-content').innerHTML=markup;
-    }catch(error){$('cerbyd-my-content').innerHTML=`<div class="cerbyd-error">${esc(error.message)}</div>`;}
+      const total=data.items.length, searches=data.searches.length;
+      const savedMarkup=data.items.length?data.items.slice(0,8).map(item=>`<div class="cerbyd-home-row">${item.image_url?`<img src="${esc(item.image_url)}" alt="">`:''}<div style="flex:1;min-width:0"><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.title)}</a><div class="cerbyd-home-muted">${esc(typeLabels[item.item_type]||'Saved item')} · ${esc(item.description||'')}</div></div><button class="cerbyd-home-remove" data-remove-item="${item.id}">Remove</button></div>`).join(''):'<div class="cerbyd-home-empty">Your saved items will appear here. Save a movie, book or website while browsing Cerbyd.</div>';
+      const recentMarkup=data.searches.length?data.searches.slice(0,6).map(item=>`<div class="cerbyd-home-row"><div style="flex:1;min-width:0"><strong>${esc(item.query)}</strong><div class="cerbyd-home-muted">${esc(item.search_type)} · ${esc(item.created_at)}</div></div><button class="cerbyd-home-remove" data-repeat-query="${esc(item.query)}" data-repeat-type="${esc(item.search_type)}">Search again</button></div>`).join(''):'<div class="cerbyd-home-empty">Your recent searches will show up here.</div>';
+      const counts=Object.entries(typeLabels).map(([type,label])=>({label,count:(grouped[type]||[]).length}));
+      const accountName=esc(data.user.username||'Cerbyd member');
+      const prefsKey='cerbyd-home-widgets-v1';
+      let prefs={};try{prefs=JSON.parse(localStorage.getItem(prefsKey)||'{}')||{};}catch(_){prefs={};}
+      const widgetOn=id=>prefs[id]!==false;
+      $('cerbyd-home-main').innerHTML=`<div class="cerbyd-home-stats"><div class="cerbyd-home-stat"><strong>${total}</strong><span>Things saved</span></div><div class="cerbyd-home-stat"><strong>${searches}</strong><span>Recent searches</span></div><div class="cerbyd-home-stat"><strong>${counts.filter(x=>x.count>0).length}</strong><span>Collections started</span></div></div>
+      <div class="cerbyd-home-grid"><div>
+        <section class="cerbyd-home-widget" data-home-widget="saved"><div class="cerbyd-home-widget-head"><h3>★ My saved things</h3><span class="cerbyd-home-muted">${total} saved</span></div><div class="cerbyd-home-widget-body">${savedMarkup}</div></section>
+        <section class="cerbyd-home-widget" data-home-widget="recent"><div class="cerbyd-home-widget-head"><h3>↻ Recently searched</h3><span class="cerbyd-home-muted">${searches} searches</span></div><div class="cerbyd-home-widget-body">${recentMarkup}</div></section>
+      </div><div>
+        <section class="cerbyd-home-widget" data-home-widget="shortcuts"><div class="cerbyd-home-widget-head"><h3>Quick launch</h3></div><div class="cerbyd-home-widget-body"><div class="cerbyd-home-links"><button type="button" data-home-search="web">🌐 Search the web</button><button type="button" data-home-search="images">▧ Find images</button><button type="button" data-home-search="movies">▣ Explore movies</button><button type="button" data-home-search="books">▤ Discover books</button><button type="button" data-home-search="news">▤ Latest news</button><button type="button" data-home-search="shopping">▣ Shopping</button></div></div></section>
+        <section class="cerbyd-home-widget" data-home-widget="account"><div class="cerbyd-home-widget-head"><h3>My account</h3></div><div class="cerbyd-home-widget-body"><strong>${accountName}</strong><p class="cerbyd-home-muted">${esc(data.user.email||'')}</p><p class="cerbyd-home-muted">Member since ${esc(data.user.created_at||'')}</p><div class="cerbyd-home-muted">${counts.map(x=>`${x.label}: ${x.count}`).join(' · ')}</div></div></section>
+      </div></div>`;
+      const applyPrefs=()=>document.querySelectorAll('[data-home-widget]').forEach(el=>{el.classList.toggle('is-hidden',!widgetOn(el.dataset.homeWidget));});
+      applyPrefs();
+      $('cerbyd-home-customize').onclick=()=>{
+        let panel=document.getElementById('cerbyd-home-custom-panel');
+        if(panel){panel.classList.toggle('open');return;}
+        panel=document.createElement('div');panel.id='cerbyd-home-custom-panel';panel.className='cerbyd-home-custom open';
+        panel.innerHTML='<strong style="font-size:12px;color:#52677c">Show on my homepage:</strong> '+[['saved','Saved things'],['recent','Recent searches'],['shortcuts','Quick launch'],['account','My account']].map(([id,label])=>`<label><input type="checkbox" data-home-pref="${id}" ${widgetOn(id)?'checked':''}> ${label}</label>`).join('');
+        document.querySelector('.cerbyd-home-top').after(panel);
+        panel.querySelectorAll('[data-home-pref]').forEach(input=>input.addEventListener('change',()=>{prefs[input.dataset.homePref]=input.checked;localStorage.setItem(prefsKey,JSON.stringify(prefs));applyPrefs();}));
+      };
+    }catch(error){$('cerbyd-home-main').innerHTML=`<div class="cerbyd-error">${esc(error.message)}</div>`;}
   };
   document.addEventListener('click',async e=>{
+    const homeSearch=e.target.closest('[data-home-search]');
+    if(homeSearch){const mode=homeSearch.dataset.homeSearch; if(mode==='news'&&typeof window.showNews==='function')window.showNews(); else if(typeof window.searchWeb==='function')window.searchWeb(mode); return;}
     const save=e.target.closest('[data-save-kind]');
     if(save){
       if(!signedInUser){if(window.cerbydOpenAuth)window.cerbydOpenAuth('login');return;}
